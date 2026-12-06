@@ -4,7 +4,7 @@
  * out/demo.scene.json; render with the CLI:
  *
  *   npx tsx examples/demo-25d/build.ts
- *   npx tsx packages/cli/src/bin.ts video examples/demo-25d/out/demo.scene.json -o examples/demo-25d/out/demo.mp4
+ *   nice -n 10 npx tsx skills/animestudio/examples/render-video.ts examples/demo-25d/out/demo.scene.json --jobs $(( $(nproc) * 3 / 4 )) -o examples/demo-25d/out/demo.mp4   (CPU kept under 75%)
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

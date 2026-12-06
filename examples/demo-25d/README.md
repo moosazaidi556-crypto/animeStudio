@@ -31,7 +31,10 @@ Test scene: `2.5d-test-scene.mp4` (12 s), source `2.5d-test-scene.ts`.
 ## 6. Check before the long render
 1. `toon validate scene.json` until it shows ✓.
 2. Render stills at each key moment and look at them.
-3. Render the video. Speed here: about 2 minutes per 12 s of 1080p30, so plan 1.5 to 2 hours for a 10-minute episode on a similar machine.
+3. Render the video with CPU use kept under 75%: set the worker count to 75% of your cores, rounded down (4 cores → `--jobs 3`, 8 cores → `--jobs 6`, 16 → `--jobs 12`), and wrap the run in `nice -n 10` so the rest of the machine stays responsive:
+   `nice -n 10 npx tsx skills/animestudio/examples/render-video.ts scene.json --jobs $(( $(nproc) * 3 / 4 )) -o out.mp4`
+   For a Remotion render, use `--concurrency` with the same number. Rendering is CPU-only (SVG rasterizing), so the GPU stays idle.
+   Speed at that cap: about 3 minutes per 12 s of 1080p30 on 4 cores, so plan 2 to 2.5 hours for a 10-minute episode on a similar machine (roughly half that on 8 cores).
 
 ## Known issue
 On some machines the `toon render` PNG / `toon video` command crashes in the resvg native module. Workaround: install `rsvg-convert` (librsvg) and render with `skills/animestudio/examples/render-video.ts`, which is what made this test.

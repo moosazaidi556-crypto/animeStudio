@@ -28,4 +28,4 @@ channel/
 
 ## Render requirements
 - `rsvg-convert` (librsvg) and `ffmpeg` with libass. The bundled `toon video` crashes on some machines (resvg native module); the pipeline uses `rsvg-convert` instead.
-- Speed here: about 0.5 s per frame on 3 of 4 cores, so a 10-minute episode takes about 2.5 hours. A faster CPU cuts that roughly in proportion to its cores.
+- Speed here: about 1.5 s per frame on 3 of 4 cores with lighting and background blur (0.5 s without), so a 10-minute episode takes about 7 hours on this machine. An 8 to 16 core PC cuts that to roughly 1.5 to 3 hours.

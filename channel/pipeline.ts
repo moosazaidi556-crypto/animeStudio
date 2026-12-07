@@ -28,16 +28,16 @@ export interface Episode {
 /** Estimated word timings (~0.12 s + 45 ms a letter, pauses after punctuation). */
 export function timeLines(raw: Episode["lines"], start = 0.6): Line[] {
   let t = start;
-  return raw.map(([speaker, text, pause = 0.35], i) => {
+  return raw.map(([speaker, text, pause = 0.12], i) => {
     t += i === 0 ? 0 : pause;
     const s = +t.toFixed(2);
     const words = text.split(/\s+/).map((w) => {
-      const d = 0.13 + 0.05 * w.replace(/[^\p{L}\p{N}]/gu, "").length;
+      const d = 0.1 + 0.042 * w.replace(/[^\p{L}\p{N}]/gu, "").length;
       const word = { w, s: +t.toFixed(2), e: +(t + d).toFixed(2) };
-      t += d + (/[,.!?…]$/.test(w) ? 0.22 : 0.05);
+      t += d + (/[,.!?…]$/.test(w) ? 0.14 : 0.03);
       return word;
     });
-    t += 0.25;
+    t += 0.15;
     return { i, speaker, text, s, e: +t.toFixed(2), words };
   });
 }
@@ -90,6 +90,12 @@ export async function produce(ep: Episode, opts: { render?: boolean; frames?: nu
   const { sequence, scenes } = direct(staging, lines, kit);
   for (const [id, doc] of Object.entries(characters)) writeFileSync(join(dir, "characters", `${id}.toon.json`), JSON.stringify(doc));
   for (const [id, scene] of Object.entries(scenes)) {
+    const sc = scene as any;
+    sc.script = [
+      { at: 0, action: "camera", blur: 7, focus: 1, focusRange: 0.18 },
+      { at: 0, action: "camera", handheld: 4 },
+      ...sc.script,
+    ];
     const doc: SceneDoc = { ...scene, characters: Object.fromEntries(Object.keys(scene.characters).map((c) => [c, `./characters/${c}.toon.json`])) };
     writeFileSync(join(dir, `${id}.scene.json`), JSON.stringify(doc));
   }
